@@ -9,6 +9,12 @@ output-schema changes; these are called out explicitly below.
 
 ## [Unreleased]
 
+### Changed
+
+- Require Zig 0.17.1 (`minimum_zig_version`), port `build.zig` to the 0.17
+  build API, and pin the official Zig 0.17.1 archives in CI. CLI behaviour and
+  output formats are unchanged.
+
 ## [0.2.0] - 2026-08-17
 
 ### Added
