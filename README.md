@@ -206,3 +206,4 @@ with Gemmi 0.7.4 and contains deposited coordinate records only.
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
+
