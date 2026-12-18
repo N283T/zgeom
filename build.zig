@@ -30,7 +30,7 @@ pub fn build(b: *std.Build) void {
     const run_step = b.step("run", "Run zgeom");
     const run_cmd = b.addRunArtifact(exe);
     run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| run_cmd.addArgs(args);
+    run_cmd.addPassthruArgs();
     run_step.dependOn(&run_cmd.step);
 
     const mod_tests = b.addTest(.{ .root_module = mod });
@@ -202,7 +202,7 @@ pub fn build(b: *std.Build) void {
     // project dependency, so this lives behind its own explicit build step.
     const oracle_step = b.step("oracle-test", "Compare 1CRN backbone torsions with installed PyMOL");
     const pymol_oracle = b.addSystemCommand(&.{ "pymol", "-cq", "-r" });
-    pymol_oracle.setEnvironmentVariable("ZGEOM_ORACLE_ROOT", b.pathFromRoot("."));
+    pymol_oracle.setEnvironmentVariable("ZGEOM_ORACLE_ROOT", b.root.toString(b.allocator) catch @panic("OOM"));
     pymol_oracle.addFileArg(b.path("tests/oracle/compare_1crn_pymol.py"));
     pymol_oracle.step.dependOn(b.getInstallStep());
     oracle_step.dependOn(&pymol_oracle.step);
