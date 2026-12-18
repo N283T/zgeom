@@ -1,31 +1,23 @@
-# Project Instructions
+# zgeom — distances, angles, dihedrals and backbone torsions from PDB/mmCIF (ZBioKit member; PyMOL as oracle)
 
-## Project scope
+Kept as a validated reference implementation and library; it is not being extended.
 
-- This repository is an independent member of the ZBioKit family.
-- Its initial scope is **distances, angles, dihedrals, and related molecular geometry calculations**.
-- Keep the command-line tool useful on its own. The unified ZBioKit distribution is out of scope for now.
-- Prefer a small, testable MVP and evolve the interface from concrete use cases rather than building a large framework first.
+## Checks
 
-## Data and validation
+- `zig fmt --check build.zig build.zig.zon src` and `zig build test --summary all` (what CI runs natively on Linux, macOS and Windows).
+- CI also cross-compiles `zig build -Dtarget=<t> -Doptimize=ReleaseFast` for `{x86_64,aarch64}-{linux,macos,windows}`.
+- Opt-in oracle: `zig build oracle-test` compares all 1CRN phi/psi/omega with PyMOL 3.x (0.001° tolerance). It needs `pymol` on `PATH` (e.g. `PATH=/Applications/PyMOL.app/Contents/bin:$PATH`). Pass = exit code 0; PyMOL runs with `-q`, so no success line is printed (FlexNet license warnings in the output do not mean failure).
 
-- Local structural-biology test data is available under `/Users/nagaet/pdb`.
-- AlphaFold DB structures under `/Users/nagaet/pdb/afdb` are generally clean and are good fixtures for initial correctness and smoke tests.
-- Also test representative experimental PDB/mmCIF structures when behavior depends on alternate locations, insertion codes, missing atoms, multiple models, assemblies, ligands, or other real-world edge cases.
-- Do not modify source datasets under `/Users/nagaet/pdb`. Keep small redistributable fixtures in this repository when tests require stable inputs.
-- Established third-party tools may be used as comparison oracles and for benchmarking. Use already-installed tools or project-local/declarative environments; do not install packages globally.
+## Reference & data
 
-## Relationship to sibling projects
+- Test data: `$HOME/pdb` (read-only; never modify). `$HOME/pdb/afdb` structures are clean inputs for smoke tests; use experimental entries for altlocs, insertion codes, missing atoms, multiple models and ligands.
+- Keep small redistributable fixtures in `tests/fixtures`.
+- Use already-installed or project-local tools as oracles; no global installs.
 
-- Useful sibling repositories live under `/Users/nagaet/ghq/github.com/N283T`, especially `zsasa`, `zdssp`, `zreduce`, and `ztraj`.
-- Inspect them for Zig project layout, parsing approaches, performance techniques, testing patterns, and optimization ideas where useful.
-- Keep this repository self-contained: do not import sibling projects as implementation libraries merely to share convenience code.
-- A deliberate exception is molecular-dynamics file I/O: reusing or depending on `ztraj` may be considered when it materially avoids duplicating format support. Keep that dependency narrow and explicit.
-- Copying a small, well-understood implementation into this repository is preferable to introducing tight cross-repository coupling, but preserve applicable licenses and attribution.
+## Invariants
 
-## Engineering priorities
+- Scientific definitions, units, selection, altloc, model and exit-status rules are in `README.md` and `docs/design-mvp.md`; keep code and docs in sync.
 
-- Correctness and clearly documented scientific definitions come before micro-optimization.
-- Make selection rules, units, cutoffs, atom correspondence, and edge-case behavior explicit in the CLI and documentation.
-- Add tests before or alongside optimization. Benchmark against established tools where practical.
-- Favor deterministic, script-friendly output and stable exit behavior.
+## Do not
+
+- Import sibling ZBioKit repositories (under `$HOME/ghq/github.com/N283T`) as libraries for convenience code; copy small pieces with attribution instead. The only considered exception is MD file I/O via `ztraj`, kept narrow and explicit.
